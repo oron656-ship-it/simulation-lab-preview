@@ -3,7 +3,7 @@ name: Deploy Simulation Lab to GitHub Pages
 on:
   push:
     branches:
-      - publish/assembly-robotics-foundation
+      - main
   workflow_dispatch:
 
 permissions:
