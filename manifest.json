@@ -1,0 +1,11 @@
+{
+  "name": "מעבדת ההדמיות",
+  "short_name": "מעבדה",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0b0f14",
+  "theme_color": "#0b0f14",
+  "lang": "he",
+  "dir": "rtl"
+}

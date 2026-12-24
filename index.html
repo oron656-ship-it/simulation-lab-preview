@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f14">
+  <meta name="description" content="סביבת עבודה תלת־ממדית וסימולציות הנדסיות">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css?v=joystick-edge-1">
+  <link rel="stylesheet" href="manual-controls.css?v=restore-4-58">
+  <link rel="stylesheet" href="creation.css?v=backup-export-56">
+  <title>מעבדת ההדמיות</title>
+  <style>
+    #error-panel {
+      display: none;
+      position: fixed;
+      z-index: 10000;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      max-height: 60%;
+      overflow: auto;
+      padding: 14px;
+      border: 2px solid #ff5555;
+      border-radius: 12px;
+      background: #250d12;
+      color: #fff;
+      direction: ltr;
+      text-align: left;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 12px/1.5 monospace;
+    }
+  </style>
+  <script>
+    (function () {
+      "use strict";
+      var MAX_HISTORY = 20;
+      var currentRecord = null;
+      var sessionHistory = [];
+      function saveRecord(record) {
+        sessionHistory.unshift(record);
+        if (sessionHistory.length > MAX_HISTORY) sessionHistory.length = MAX_HISTORY;
+        return sessionHistory.length;
+      }
+      function safeText(value) {
+        return value === undefined || value === null || value === "" ? "unknown" : String(value);
+      }
+      function copyFallback(text, button) {
+        var field = document.createElement("textarea");
+        field.value = text;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.select();
+        try { button.textContent = document.execCommand("copy") ? "הדוח הועתק" : "לא ניתן להעתיק – נסה שוב"; }
+        catch (error) { button.textContent = "לא ניתן להעתיק – נסה שוב"; }
+        field.remove();
+      }
+      function renderError(record, count) {
+        var panel = document.getElementById("error-panel");
+        if (!panel) {
+          panel = document.createElement("section");
+          panel.id = "error-panel";
+          panel.setAttribute("role", "alert");
+          (document.body || document.documentElement).appendChild(panel);
+        }
+        panel.textContent = "";
+        var details = document.createElement("pre");
+        details.textContent =
+          "שגיאה במעבדת ההדמיות\n" +
+          "type: " + record.type + "\n" +
+          "message: " + record.message + "\n" +
+          "file: " + record.file + "\n" +
+          "line: " + record.line + ", column: " + record.column + "\n" +
+          "time: " + record.time + "\n" +
+          "stack: " + record.stack + "\n" +
+          "saved errors: " + count + " (up to " + MAX_HISTORY + " retained)";
+        panel.appendChild(details);
+        var button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "העתק דוח תקלות";
+        button.addEventListener("click", function () {
+          var report = { current: currentRecord, history: sessionHistory.slice(), userAgent: navigator.userAgent, page: location.href };
+          var text = JSON.stringify(report, null, 2);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { button.textContent = "הדוח הועתק"; })
+              .catch(function () { copyFallback(text, button); });
+          } else { copyFallback(text, button); }
+        });
+        panel.appendChild(button);
+        panel.style.display = "block";
+      }
+      function capture(type, details) {
+        var record = {
+          type: type, message: safeText(details.message), file: safeText(details.file),
+          line: safeText(details.line), column: safeText(details.column),
+          stack: safeText(details.stack), time: new Date().toISOString()
+        };
+        currentRecord = record;
+        renderError(record, saveRecord(record));
+      }
+      window.addEventListener("error", function (event) {
+        var target = event.target;
+        if (target && (target.tagName === "SCRIPT" || target.tagName === "LINK")) {
+          capture("resource-load", {
+            message: "Failed to load " + safeText(target.tagName), file: target.src || target.href,
+            line: "unknown", column: "unknown", stack: "Resource loading error; inspect network and cache."
+          });
+          return;
+        }
+        var error = event.error;
+        capture("javascript", {
+          message: event.message || "Script error (browser did not expose details)",
+          file: event.filename, line: event.lineno, column: event.colno, stack: error && error.stack
+        });
+      }, true);
+      window.addEventListener("unhandledrejection", function (event) {
+        var reason = event.reason;
+        capture("unhandled-promise", {
+          message: reason && reason.message ? reason.message : safeText(reason),
+          file: "promise", line: "unknown", column: "unknown", stack: reason && reason.stack
+        });
+      });
+      window.SimulationError = function (message, error) {
+        capture("application", {
+          message: message, file: error && error.fileName ? error.fileName : "application",
+          line: error && error.lineNumber ? error.lineNumber : "unknown",
+          column: error && error.columnNumber ? error.columnNumber : "unknown",
+          stack: error && error.stack ? error.stack : "No stack supplied"
+        });
+      };
+    })();
+  </script>
+</head>
+<body>
+  <div id="error-panel" role="alert"></div>
+  <main id="workspace">
+    <h1>מעבדת ההדמיות</h1>
+    <p id="build-version" aria-label="גרסת מצלמה">גרסת מצלמה: JOYSTICK-1</p>
+    <button type="button" id="rotation-toggle" aria-label="עצור את סיבוב הקובייה" aria-pressed="false">עצור סיבוב</button>
+    <button type="button" id="balance-toggle">איזון הקובייה</button>
+  </main>
+  <nav id="bottom-nav" aria-label="ניווט ראשי">
+    <button type="button" aria-pressed="true">מודל</button>
+    <button type="button" aria-pressed="false">סימולציה</button>
+    <button type="button" aria-pressed="false">רכיבים</button>
+    <button type="button" aria-pressed="false">הגדרות</button>
+  </nav>
+  <script src="js/viewport.js?v=landscape-layout-1"></script>
+  <script src="js/vendor/three.min.js?v=three-0.160.0-local"></script>
+  <script src="js/axes.js?v=axes-bidirectional-lines-6"></script>
+  <script src="js/camera.js?v=builder-exit-isolation-1"></script>
+  <script src="js/scene.js?v=grid-bounds-1"></script>
+  <script src="js/ui.js?v=rotation-9"></script>
+  <script src="js/storage.js?v=builder-exit-isolation-1"></script>
+  <script src="js/connectors.js?v=panel-eng-protection-55"></script>
+  <script src="js/connection-visuals.js?v=real-flange-1"></script>
+  <script src="js/assembly.js?v=assembly-core-1"></script>
+  <script src="js/custom-components.js?v=builder-exit-isolation-1"></script>
+  <script src="js/engineering-schema.js?v=engineering-1b-59"></script>
+  <script src="js/components.js?v=engineering-1b-59"></script>
+  <script src="js/builder.js?v=panel-eng-protection-55"></script>
+  <script src="js/main.js?v=local-storage-autosave-1"></script>
+  <script src="js/creation-boolean.js?v=panel-eng-protection-55"></script>
+  <script src="js/backup-export.js?v=backup-export-62-hardening-1"></script>
+  <script src="js/backup-manager.js?v=backup-hardening-62-1"></script>
+  <script src="js/home-creation.js?v=backup-hardening-62-1"></script>
+  <script src="js/register-sw.js?v=sw-update-timestamp-2"></script>
+</body>
+</html>

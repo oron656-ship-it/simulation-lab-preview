@@ -1,0 +1,1312 @@
+/* Independent manual transform controls */
+#manual-control-dock {
+  position: absolute; z-index: 30; left: 12px; right: 12px;
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  max-height: min(42vh, 330px); overflow: auto;
+  padding: 12px; border: 1px solid #40536a; border-radius: 18px;
+  background: rgba(9, 15, 24, .94); color: #eaf2fb;
+  box-shadow: 0 10px 32px rgba(0,0,0,.38); backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px); touch-action: pan-y;
+}
+#manual-control-dock[hidden] { display: none !important; }
+.manual-dock-title, .manual-button-row, .manual-scale, .manual-dpad { display:flex; align-items:center; justify-content:center; gap:8px; }
+.manual-dock-title { justify-content:space-between; margin-bottom:10px; }
+.manual-dock-title strong { font-size:15px; }
+.manual-dock-title span, #manual-dock-status { color:#aebed0; font-size:12px; }
+.manual-dock-layout { display:grid; grid-template-columns:minmax(130px, .9fr) minmax(180px, 1.1fr); gap:12px; }
+.manual-dock-left, .manual-dock-right { min-width:0; }
+.manual-dock-left > strong, .manual-control-group > strong, .manual-scale > strong { display:block; margin-bottom:7px; font-size:13px; }
+/* The dock is RTL, but the arrow pad is a physical direction pad:
+   ◀ must sit on the left and ▶ on the right. */
+.manual-dpad { direction:ltr; display:grid; grid-template-columns:repeat(3, minmax(34px, 1fr)); grid-template-rows:repeat(3, 38px); gap:5px; }
+.manual-dpad button, #manual-control-dock button {
+  min-width:0; border:1px solid #3a5068; border-radius:10px;
+  background:linear-gradient(145deg,#26384c,#172332); color:#f3f7fb;
+  font:inherit; font-size:16px; padding:7px; touch-action:manipulation;
+}
+.manual-dpad [data-move="z-"] { grid-column:2; grid-row:1; }
+.manual-dpad [data-move="x-"] { grid-column:1; grid-row:2; }
+.manual-dpad [data-move="x+"] { grid-column:3; grid-row:2; }
+.manual-dpad [data-move="z+"] { grid-column:2; grid-row:3; }
+.manual-scale { flex-wrap:wrap; margin-top:10px; }
+.manual-scale strong { width:100%; }
+.manual-scale input { min-width:50px; flex:1; accent-color:#168bff; }
+.manual-scale output { width:48px; text-align:center; font-size:12px; }
+.manual-control-group { margin-bottom:9px; }
+.manual-button-row button { flex:1; min-height:34px; }
+.manual-button-row output { min-width:54px; text-align:center; font-variant-numeric:tabular-nums; }
+.manual-precision button { font-size:11px !important; }
+#manual-control-dock button[aria-pressed="true"] { border-color:#249cff; background:#174d7d; }
+#manual-dock-status { margin:5px 0 0; }
+@media (orientation: landscape) {
+  #manual-control-dock { left:12px; right:12px; bottom:calc(82px + env(safe-area-inset-bottom, 0px)); max-width:560px; margin-inline:auto; }
+  .manual-dock-layout { grid-template-columns:1fr 1.2fr; }
+}
+@media (max-width: 390px) {
+  .manual-dock-layout { grid-template-columns:1fr 1fr; gap:8px; }
+  .manual-dpad { grid-template-rows:repeat(3,32px); }
+  .manual-dock-title strong { font-size:13px; }
+}
+
+/* Legacy transform toggles are superseded by the independent dock. */
+#object-properties .manual-transform-modes,
+#object-properties .manual-axis-picker,
+#object-properties #manual-transform-status,
+#object-properties .properties-section-title:first-of-type { display: none !important; }
+
+/* Keep the component library above the 3D canvas and manual control dock. */
+#workspace #component-library {
+  position: absolute !important;
+  z-index: 60 !important;
+  top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
+  left: 12px !important;
+  right: 12px !important;
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  pointer-events: auto !important;
+  background: rgba(14, 20, 29, .98) !important;
+  border: 1px solid #40536a !important;
+  border-radius: 16px !important;
+  padding: 14px !important;
+  color: #eaf2fb !important;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+#workspace #component-library[hidden] { display: none !important; }
+#workspace #component-library button { pointer-events: auto !important; touch-action: manipulation; }
+#manual-control-dock { z-index: 30; }
+
+
+/* Keep action buttons visually neutral after taps on iPhone Safari. */
+#rotation-toggle,
+#balance-toggle,
+#rotation-toggle:focus,
+#balance-toggle:focus,
+#rotation-toggle:active,
+#balance-toggle:active {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background: rgba(30, 40, 51, 0.96) !important;
+  color: #e6edf3 !important;
+  border: 1px solid #438bd4 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+#rotation-toggle[aria-pressed="true"],
+#balance-toggle[aria-pressed="true"] {
+  background: rgba(30, 40, 51, 0.96) !important;
+  color: #e6edf3 !important;
+  border-color: #438bd4 !important;
+}
+
+/* Compact overlays keep the model visible while editing. */
+#manual-control-dock {
+  left: 12px !important;
+  right: auto !important;
+  width: min(430px, calc(100% - 24px)) !important;
+  max-height: min(34vh, 245px) !important;
+  padding: 8px !important;
+  border-radius: 14px !important;
+}
+.manual-dock-title { margin-bottom: 6px !important; }
+.manual-dock-layout { gap: 8px !important; }
+.manual-dpad { grid-template-rows: repeat(3, 30px) !important; gap: 3px !important; }
+.manual-dpad button, #manual-control-dock button { padding: 4px !important; }
+.manual-control-group { margin-bottom: 5px !important; }
+.manual-dock-left > strong, .manual-control-group > strong, .manual-scale > strong { margin-bottom: 4px !important; }
+.manual-button-row button { min-height: 29px !important; }
+.manual-scale { margin-top: 5px !important; gap: 4px !important; }
+#manual-dock-status { margin: 2px 0 0 !important; }
+#workspace #component-library {
+  top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
+  left: 12px !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: min(340px, calc(100% - 24px)) !important;
+  max-height: min(48vh, 300px) !important;
+  padding: 10px !important;
+}
+@media (orientation: landscape) {
+  #manual-control-dock {
+    left: 10px !important;
+    right: auto !important;
+    top: 10px !important;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important;
+    width: min(330px, 39vw) !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow-y: auto !important;
+    margin: 0 !important;
+  }
+  .manual-dock-layout { grid-template-columns: 1fr !important; }
+  #workspace #component-library {
+    left: 10px !important;
+    right: auto !important;
+    top: 10px !important;
+    width: min(300px, 36vw) !important;
+    max-height: calc(100% - 92px) !important;
+  }
+}
+
+/* Prevent iOS Safari from auto-zooming when component fields receive focus. */
+#object-properties input,
+#object-properties input[type="number"],
+#object-properties #component-dimensions input {
+  font-size: 16px !important;
+  line-height: 1.25;
+  -webkit-text-size-adjust: 100%;
+}
+
+
+/* Keep selected-object properties visible above the manual transform dock. */
+#workspace #object-properties {
+  position: absolute !important;
+  z-index: 50 !important;
+  top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
+  right: 12px !important;
+  left: auto !important;
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px) + min(34vh, 245px) + 18px) !important;
+  width: min(340px, calc(100% - 24px)) !important;
+  max-height: min(42vh, 320px) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: 12px !important;
+  border: 1px solid #40536a !important;
+  border-radius: 16px !important;
+  background: rgba(14, 20, 29, .98) !important;
+  color: #eaf2fb !important;
+  box-shadow: 0 10px 32px rgba(0,0,0,.38) !important;
+  pointer-events: auto !important;
+}
+#workspace #object-properties[hidden] {
+  display: none !important;
+}
+#workspace #object-properties button,
+#workspace #object-properties input {
+  pointer-events: auto !important;
+  touch-action: manipulation;
+}
+#workspace #object-properties #delete-selected-component {
+  min-height: 44px;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (orientation: landscape) {
+  #workspace #object-properties {
+    width: min(320px, 38vw) !important;
+    max-height: min(54vh, 300px) !important;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px) + min(48vh, 260px) + 16px) !important;
+  }
+}
+
+
+/* Primary actions live in the manual control dock; the old properties panel is disabled. */
+#workspace #object-properties { display: none !important; }
+.manual-dock-actions { display:flex; flex-direction:column; gap:6px; margin:0 0 8px; }
+.manual-dock-actions .manual-transform-space { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.manual-dock-actions .manual-transform-space button { min-height:36px; font-size:14px; }
+#manual-control-dock .manual-delete-button { min-height:40px; width:100%; border:1px solid #d45b63; border-radius:10px; background:#7b252d; color:#fff; font-weight:700; font-size:14px; }
+#manual-control-dock .manual-delete-button:active { background:#922e37; }
+
+/* Prevent iOS Safari long-press text selection and magnifier on manual controls. */
+#manual-control-dock,
+#manual-control-dock * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
+#manual-control-dock button,
+#manual-control-dock button:focus,
+#manual-control-dock button:active {
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  outline: none;
+}
+
+/* ---- RTL layout: manual panels and action buttons on the right side ---- */
+
+#rotation-toggle {
+  left: auto !important;
+  right: 12px !important;
+  top: calc(env(safe-area-inset-top, 0px) + 66px) !important;
+  transform: none !important;
+}
+#balance-toggle {
+  left: auto !important;
+  right: 12px !important;
+  top: calc(env(safe-area-inset-top, 0px) + 118px) !important;
+  transform: none !important;
+}
+
+#manual-control-dock {
+  left: auto !important;
+  right: 12px !important;
+}
+
+#workspace #component-library {
+  left: auto !important;
+  right: 12px !important;
+  top: calc(env(safe-area-inset-top, 0px) + 120px) !important;
+  width: min(340px, calc(100% - 24px)) !important;
+}
+
+@media (orientation: landscape) {
+  #manual-control-dock {
+    left: auto !important;
+    right: 10px !important;
+    top: 142px !important;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #workspace #component-library {
+    left: 10px !important;
+    right: auto !important;
+    top: 10px !important;
+    width: min(300px, 36vw) !important;
+  }
+}
+
+/* END: manual-controls.css right-side layout */
+
+
+/* Landscape workspace: keep the library and manual dock visible side by side. */
+@media (orientation: landscape) {
+  #workspace #component-library {
+    top: 58px !important;
+    left: 10px !important;
+    right: auto !important;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important;
+    width: min(34vw, 320px) !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    padding: 10px !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #workspace #component-library .component-library-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  #manual-control-dock {
+    top: 10px !important;
+    right: 10px !important;
+    left: auto !important;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important;
+    width: min(56vw, 540px) !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow-y: auto !important;
+    padding: 9px !important;
+    margin: 0 !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .manual-dock-layout {
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr) !important;
+    gap: 8px !important;
+  }
+
+  .manual-dock-title {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .manual-dock-title strong { font-size: 13px; }
+  .manual-dock-title span { font-size: 11px; }
+  #manual-control-dock .manual-control-group { margin-bottom: 4px !important; }
+  #manual-control-dock .manual-control-group > strong { font-size: 11px; }
+  #manual-control-dock .manual-button-row { gap: 4px; }
+  #manual-control-dock .manual-button-row button { min-height: 27px !important; font-size: 12px; }
+  #manual-control-dock .manual-dpad { grid-template-rows: repeat(3, 27px) !important; }
+  #manual-control-dock .manual-dpad button { font-size: 14px; }
+  #manual-control-dock .manual-scale { margin-top: 4px !important; }
+  #manual-dock-status { font-size: 10px !important; }
+}
+
+/* Short landscape screens: reduce spacing without hiding any control groups. */
+@media (orientation: landscape) and (max-height: 430px) {
+  #workspace #component-library,
+  #manual-control-dock {
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 7px !important;
+  }
+  #workspace #component-library { top: 58px !important; }
+  #manual-control-dock { top: 6px !important; }
+  #manual-control-dock .manual-dock-title { margin-bottom: 3px !important; }
+  #manual-control-dock .manual-dock-actions { gap: 3px; margin-bottom: 4px; }
+  #manual-control-dock .manual-delete-button { min-height: 30px !important; }
+  #manual-control-dock .manual-dpad { grid-template-rows: repeat(3, 24px) !important; }
+  #manual-control-dock .manual-button-row button { min-height: 24px !important; padding: 2px !important; }
+}
+
+
+/* Keep the component library on the right, away from the camera joystick. */
+#workspace #component-library { left: auto !important; right: 12px !important; }
+@media (orientation: landscape) {
+  #workspace #component-library { left: auto !important; right: 10px !important; }
+  #manual-control-dock { left: 10px !important; right: auto !important; }
+}
+
+
+/* Keep the joystick panel and its full-width toggle inside the workspace. */
+#camera-joystick-controls {
+  width: min(152px, calc(100% - 16px));
+  max-width: calc(100% - 16px);
+}
+
+
+/* Ensure the manual editor receives taps on iPhone Safari. */
+#workspace #manual-control-dock {
+  position: absolute !important;
+  z-index: 70 !important;
+  pointer-events: auto !important;
+}
+#workspace #manual-control-dock * {
+  pointer-events: auto !important;
+}
+#workspace #manual-control-dock button,
+#workspace #manual-control-dock input {
+  position: relative;
+  z-index: 1;
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+}
+
+
+/* TEST: compact side-by-side panels in landscape; portrait remains unchanged. */
+@media (orientation: landscape) {
+  #manual-control-dock {
+    left: 10px !important;
+    right: auto !important;
+    top: 10px !important;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important;
+    width: min(360px, 40vw) !important;
+    max-width: 360px !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow-y: auto !important;
+    padding: 8px !important;
+    margin: 0 !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Preserve the original two-column control arrangement and D-pad placement. */
+  #manual-control-dock .manual-dock-layout {
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr) !important;
+    gap: 8px !important;
+  }
+
+  /* Keep the update timestamp centered between the side panels, not over Snap. */
+  #last-update-time {
+    left: 50% !important;
+    right: auto !important;
+    top: calc(env(safe-area-inset-top, 0px) + 8px) !important;
+    max-width: 34vw !important;
+    transform: translateX(-50%) !important;
+    text-align: center !important;
+  }
+
+  #workspace #component-library {
+    left: auto !important;
+    right: 10px !important;
+    top: 10px !important;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important;
+    width: min(270px, 30vw) !important;
+    max-width: 270px !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    padding: 8px !important;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 430px) {
+  #manual-control-dock {
+    top: 6px !important;
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 7px !important;
+  }
+
+  #workspace #component-library {
+    top: 6px !important;
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 7px !important;
+  }
+
+  #manual-control-dock .manual-dpad {
+    grid-template-rows: repeat(3, 27px) !important;
+  }
+}
+
+/* Manual editor: collapsed by default so the selected 3D object stays visible. */
+#manual-control-dock { max-height: min(32vh, 230px) !important; overflow-y: auto !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+#manual-control-dock .manual-dock-title { display:flex !important; align-items:center; flex-wrap:nowrap; gap:6px; min-height:38px; }
+#manual-control-dock .manual-dock-title strong { flex:0 0 auto; }
+#manual-control-dock #manual-selected-name { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#manual-control-dock #manual-dock-toggle { flex:0 0 auto; min-height:34px !important; padding:5px 9px !important; border-color:#398fd1 !important; background:#17466b !important; font-size:12px !important; font-weight:700; }
+#manual-control-dock.is-collapsed { width:min(290px, calc(100% - 24px)) !important; max-height:54px !important; overflow:hidden !important; padding:6px 8px !important; }
+#manual-control-dock.is-collapsed #manual-dock-content { display:none !important; }
+#manual-control-dock:not(.is-collapsed) #manual-dock-content { display:block; }
+@media (orientation: portrait) { #manual-control-dock:not(.is-collapsed) { width:min(390px, calc(100% - 24px)) !important; max-height:min(34dvh, 260px) !important; } }
+@media (orientation: landscape) { #manual-control-dock:not(.is-collapsed) { width:min(360px, 40vw) !important; max-height:calc(100dvh - 92px) !important; } #manual-control-dock.is-collapsed { width:min(280px, 36vw) !important; } }
+@media (orientation: landscape) and (max-height: 430px) { #manual-control-dock:not(.is-collapsed) { max-height:calc(100dvh - 76px) !important; } }
+
+/* Fault 2: pipe sliders, isolation toggle, long-press radial menu.
+   No animation: respects Reduce Motion by construction. */
+#pipe-controls { margin-top:10px; padding-top:9px; border-top:1px solid #2c4258; }
+#pipe-controls[hidden] { display:none !important; }
+#pipe-controls > strong { display:block; margin-bottom:7px; font-size:13px; }
+.pipe-control-row { display:grid; grid-template-columns:38px 40px 1fr 40px 62px; align-items:center; gap:6px; margin-bottom:7px; }
+.pipe-control-row label { font-size:12px; color:#c7d6e6; }
+.pipe-control-row button { min-height:40px; font-size:18px !important; }
+.pipe-control-row button:disabled, .pipe-control-row input:disabled { opacity:.45; }
+.pipe-control-row input[type="range"] { width:100%; min-height:40px; accent-color:#168bff; touch-action:pan-x; }
+.pipe-control-row output { text-align:center; font-size:12px; font-variant-numeric:tabular-nums; }
+#pipe-controls-note { display:block; color:#aebed0; font-size:11px; line-height:1.45; }
+#isolation-toggle[aria-pressed="true"] { border-color:#249cff; background:#174d7d; }
+#radial-menu {
+  position:absolute; z-index:70; width:210px; height:210px;
+  transform:translate(-50%,-50%); pointer-events:none;
+}
+#radial-menu[hidden] { display:none !important; }
+#radial-menu button {
+  position:absolute; left:50%; top:50%; width:62px; height:62px;
+  margin:-31px 0 0 -31px; border-radius:50%; pointer-events:auto;
+  border:1px solid #4d7699; background:rgba(18,38,58,.96); color:#f3f7fb;
+  font:inherit; font-size:14px; font-weight:700; touch-action:manipulation;
+  box-shadow:0 6px 18px rgba(0,0,0,.4);
+}
+#radial-menu button:nth-child(1) { transform:translate(0,-74px); }
+#radial-menu button:nth-child(2) { transform:translate(70px,-23px); }
+#radial-menu button:nth-child(3) { transform:translate(44px,60px); }
+#radial-menu button:nth-child(4) { transform:translate(-44px,60px); }
+#radial-menu button:nth-child(5) { transform:translate(-70px,-23px); border-color:#a94444; background:rgba(75,32,37,.96); }
+
+/* Touch options 2-5 (test toggles): large targets, clear on/off state. */
+#touch-options { margin-top:10px; padding-top:9px; border-top:1px solid #2c4258; }
+#touch-options > strong { display:block; margin-bottom:4px; font-size:13px; }
+#touch-options > small { display:block; margin-bottom:8px; color:#aebed0; font-size:11px; line-height:1.45; }
+.touch-options-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.touch-options-grid button {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  min-height:52px; padding:8px 10px; text-align:right; font-size:13px !important;
+  border:1px solid #3a5068; border-radius:10px; background:#172332; color:#f3f7fb;
+  touch-action:manipulation;
+}
+.touch-options-grid button .touch-option-state {
+  flex:0 0 auto; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700;
+  background:#3a2a20; color:#f0c9a8;
+}
+.touch-options-grid button[aria-pressed="true"] { border-color:#249cff; background:#174d7d; }
+.touch-options-grid button[aria-pressed="true"] .touch-option-state { background:#0d3a1e; color:#9fe8b4; }
+#isolation-toggle[hidden] { display:none !important; }
+
+/* Axis-straight arrows, easy body drag, rotation/angle choice.
+   No animation: respects Reduce Motion by construction. */
+#body-drag-hint { display:block; margin-top:6px; color:#aebed0; font-size:11px; text-align:center; }
+#rotation-controls .rotation-step-row button,
+#rotation-controls .rotation-preset-row button { min-height:44px !important; font-size:14px !important; font-weight:700; touch-action:manipulation; }
+#rotation-controls .rotation-angle-row { grid-template-columns:38px 44px 1fr 44px 62px; margin-top:7px; }
+#rotation-controls .rotation-angle-row button { min-height:44px; }
+#rotation-controls button:disabled, #rotation-controls input:disabled { opacity:.45; }
+#rotation-note { display:block; color:#f0c9a8; font-size:11px; line-height:1.45; }
+#rotation-note:empty { display:none; }
+
+/* ==== v31: bottom-sheet manual dock with tabs ============================
+   Replaces the tall side panel (clipped by the Dynamic Island in
+   landscape). The dock sits above the bottom nav (#workspace already ends
+   above it), centred, inside the safe areas on both sides. Only the tab
+   panel scrolls; header, tabs and status stay fixed. */
+#workspace #manual-control-dock {
+  position: absolute !important;
+  z-index: 70 !important;
+  top: auto !important;
+  left: calc(env(safe-area-inset-left, 0px) + 10px) !important;
+  right: calc(env(safe-area-inset-right, 0px) + 10px) !important;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 10px) !important;
+  width: auto !important;
+  max-width: 720px !important;
+  margin-inline: auto !important;
+  max-height: 55dvh !important;
+  height: auto !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column;
+  padding: 0 !important;
+  border-radius: 18px !important;
+  transition: max-height .22s ease;
+}
+#workspace #manual-control-dock[hidden] { display: none !important; }
+@media (orientation: landscape) {
+  #workspace #manual-control-dock { max-height: 46dvh !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #workspace #manual-control-dock { transition: none !important; }
+}
+/* Header: slim always-visible bar (name + quick tabs + chevron). */
+#manual-control-dock .manual-dock-header {
+  flex: 0 0 auto; display: flex; align-items: stretch; gap: 8px;
+  padding: 8px 10px; touch-action: pan-y;
+}
+#manual-control-dock #manual-dock-toggle {
+  flex: 1 1 auto; min-width: 0; min-height: 48px !important;
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 12px !important; text-align: right;
+  background: transparent !important; border-color: transparent !important;
+}
+#manual-control-dock .manual-dock-grip {
+  flex: 0 0 auto; width: 34px; height: 5px; border-radius: 999px;
+  background: #5b7189;
+}
+#manual-control-dock .manual-dock-heading {
+  flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px;
+}
+#manual-control-dock .manual-dock-heading strong { font-size: 15px; line-height: 1.2; }
+#manual-control-dock #manual-selected-name {
+  font-size: 12px; color: #aebed0; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+#manual-control-dock .manual-dock-chevron {
+  flex: 0 0 auto; font-size: 20px; line-height: 1; color: #9fc6ee;
+  transition: transform .22s ease;
+}
+#manual-control-dock:not(.is-collapsed) .manual-dock-chevron { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  #manual-control-dock .manual-dock-chevron { transition: none !important; }
+}
+#manual-control-dock .manual-dock-quick {
+  flex: 0 0 auto; min-width: 72px; min-height: 48px !important;
+  font-size: 15px !important; font-weight: 700;
+}
+#manual-control-dock:not(.is-collapsed) .manual-dock-quick { display: none !important; }
+#manual-control-dock.is-collapsed #manual-dock-content { display: none !important; }
+/* Content: fixed tabs + scrolling panel + fixed status line. */
+#manual-control-dock #manual-dock-content {
+  flex: 1 1 auto; min-height: 0;
+  display: flex; flex-direction: column;
+  border-top: 1px solid #2c4258;
+}
+#manual-control-dock .manual-dock-tabs {
+  flex: 0 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+  padding: 8px 10px 0;
+}
+#manual-control-dock .manual-dock-tabs button {
+  min-height: 46px !important; padding: 6px 2px !important;
+  font-size: 14px !important; font-weight: 700; white-space: nowrap;
+}
+#manual-control-dock .manual-dock-tabs button[aria-selected="true"] {
+  border-color: #249cff !important; background: #174d7d !important;
+}
+#manual-control-dock .manual-dock-panels {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  touch-action: pan-y; padding: 10px;
+}
+#manual-control-dock .manual-dock-panel[hidden] { display: none !important; }
+#manual-control-dock #manual-dock-status {
+  flex: 0 0 auto; margin: 0 !important; padding: 7px 12px 10px;
+  border-top: 1px solid #22344a; font-size: 12px;
+}
+/* Large touch targets everywhere inside the dock. */
+#manual-control-dock button { min-height: 44px; }
+#manual-control-dock select {
+  min-height: 44px; width: 100%; margin-top: 4px; padding: 8px;
+  border: 1px solid #3a5068; border-radius: 10px;
+  background: #172332; color: #f3f7fb; font: inherit; font-size: 15px;
+}
+#manual-control-dock .manual-scope-label { display: block; margin-top: 10px; font-size: 13px; }
+#manual-control-dock .manual-dpad {
+  grid-template-columns: repeat(3, minmax(56px, 84px)) !important;
+  grid-template-rows: repeat(3, 52px) !important;
+  gap: 6px !important; justify-content: center;
+}
+#manual-control-dock .manual-dpad button { font-size: 20px !important; }
+#manual-control-dock .manual-button-row { gap: 6px; }
+#manual-control-dock .manual-button-row button { min-height: 46px !important; font-size: 14px; }
+#manual-control-dock .manual-precision button { font-size: 13px !important; }
+#manual-control-dock .manual-transform-space { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#manual-control-dock .manual-transform-space button { min-height: 46px !important; font-size: 14px; }
+#manual-control-dock .manual-scale { margin-top: 4px !important; }
+#manual-control-dock .manual-scale button { min-width: 48px; min-height: 48px !important; font-size: 18px !important; }
+#manual-control-dock .manual-scale input { min-height: 44px; }
+#manual-control-dock .pipe-control-row { grid-template-columns: 44px 48px 1fr 48px 66px; }
+#manual-control-dock .pipe-control-row button { min-height: 48px !important; }
+#manual-control-dock #pipe-controls { margin-top: 0; padding-top: 0; border-top: none; margin-bottom: 12px; }
+/* Connections tab */
+#manual-control-dock #selected-component-connections { display: grid; gap: 8px; }
+#manual-control-dock #reconnect-selected-component {
+  min-height: 48px; font-size: 15px; font-weight: 700;
+  border-color: #438cbd !important; background: #18364a !important;
+}
+#manual-control-dock #reconnect-options,
+#manual-control-dock #selected-connections-list { display: grid; gap: 6px; }
+#manual-control-dock #selected-connections-list button,
+#manual-control-dock #reconnect-options button { min-height: 46px; text-align: right; }
+/* Options tab: snap/isolation/duplicate/delete + touch toggles.
+   Delete is a normal-sized button here, not a giant red bar. */
+#manual-control-dock .manual-options-actions {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px;
+}
+#manual-control-dock .manual-options-actions button { min-height: 50px !important; font-size: 14px !important; font-weight: 700; }
+#manual-control-dock .manual-delete-button {
+  width: auto !important; min-height: 50px !important;
+  border: 1px solid #d45b63 !important; background: #7b252d !important;
+}
+#manual-control-dock #touch-options { margin-top: 12px; }
+
+/* ==== v32: compact dock that does not hide the scene =====================
+   Narrower, much shorter, semi-transparent with blur; auto-collapses to the
+   slim bar on scene touch (JS). Rotation/scale/angle live only in dock tabs;
+   the radial menu keeps duplicate/isolation/delete only. */
+#workspace #manual-control-dock {
+  max-width: 560px !important;
+  max-height: 40dvh !important;
+  background: rgba(10, 20, 32, .82) !important;
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border-radius: 14px !important;
+}
+@media (orientation: landscape) {
+  #workspace #manual-control-dock { max-height: 30dvh !important; }
+}
+#manual-control-dock .manual-dock-header { padding: 4px 8px; gap: 6px; }
+#manual-control-dock #manual-dock-toggle { min-height: 44px !important; padding: 4px 8px !important; }
+#manual-control-dock .manual-dock-quick { min-width: 64px; min-height: 44px !important; font-size: 14px !important; }
+#manual-control-dock .manual-dock-heading strong { font-size: 14px; }
+#manual-control-dock .manual-dock-tabs { padding: 4px 8px 0; gap: 4px; }
+#manual-control-dock .manual-dock-tabs button { min-height: 44px !important; font-size: 13px !important; }
+#manual-control-dock .manual-dock-panels { padding: 6px 8px; }
+#manual-control-dock #manual-dock-status { padding: 4px 10px 6px; font-size: 11px; }
+#manual-control-dock .manual-control-group { margin-bottom: 5px; }
+#manual-control-dock .manual-control-group > strong,
+#manual-control-dock .manual-scale > strong { margin-bottom: 4px; font-size: 12px; }
+#manual-control-dock .manual-scope-label { margin-top: 5px; font-size: 12px; }
+#manual-control-dock .manual-dpad {
+  grid-template-columns: repeat(3, minmax(44px, 60px)) !important;
+  grid-template-rows: repeat(3, 44px) !important; gap: 4px !important;
+}
+#manual-control-dock .manual-button-row button { min-height: 44px !important; }
+#manual-control-dock .manual-options-actions button { min-height: 46px !important; }
+#manual-control-dock .manual-delete-button { min-height: 46px !important; }
+/* Two-column tab content where sensible (only when panel is shown). */
+#manual-control-dock [data-dock-panel="move"]:not([hidden]) {
+  display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: start;
+}
+#manual-control-dock [data-dock-panel="move"] #body-drag-hint { grid-column: 1; margin-top: 2px; }
+#manual-control-dock [data-dock-panel="move"] .manual-control-group { grid-column: 2; grid-row: 1; }
+#manual-control-dock [data-dock-panel="move"] .manual-scope-label { grid-column: 2; margin-top: 0; }
+#manual-control-dock [data-dock-panel="rotate"]:not([hidden]) {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; align-items: start;
+}
+#manual-control-dock [data-dock-panel="rotate"] #rotation-controls { grid-column: 1 / -1; }
+#manual-control-dock [data-dock-panel="size"]:not([hidden]) {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; align-items: start;
+}
+#manual-control-dock [data-dock-panel="size"] #pipe-controls { grid-column: 1 / -1; margin-bottom: 4px; }
+@media (max-width: 520px) {
+  #manual-control-dock [data-dock-panel="rotate"]:not([hidden]),
+  #manual-control-dock [data-dock-panel="size"]:not([hidden]) { grid-template-columns: 1fr; }
+  #manual-control-dock [data-dock-panel="move"]:not([hidden]) { grid-template-columns: auto 1fr; gap: 4px 8px; }
+}
+/* Radial menu: three non-duplicate actions only. */
+#radial-menu { width: 176px; height: 176px; }
+#radial-menu button:nth-child(1) { transform: translate(0,-62px); }
+#radial-menu button:nth-child(2) { transform: translate(58px,42px); }
+#radial-menu button:nth-child(3) { transform: translate(-58px,42px); border-color:#a94444; background:rgba(75,32,37,.96); }
+
+/* ==== v33: concept A — fixed slim bottom bar + one action row ==========
+   The bar is fixed above the bottom nav inside the safe areas and never
+   follows the component or camera. Tapping a tab opens exactly one compact
+   action row ABOVE the bar; tapping it again (or the chevron) closes it.
+   Scene interaction never opens/closes/moves the menu, and menu touches
+   are isolated in JS (stopPropagation) so they cannot move the camera or
+   drag a component. */
+#workspace #manual-control-dock {
+  flex-direction: column-reverse !important; /* action row above the bar */
+  max-width: 760px !important;
+  max-height: none !important;
+  touch-action: manipulation;
+}
+#manual-control-dock .manual-dock-header {
+  flex: 0 0 auto; align-items: center; gap: 6px; padding: 5px 8px;
+  touch-action: manipulation;
+}
+#manual-control-dock .manual-dock-heading {
+  flex: 0 1 auto; min-width: 64px; max-width: 150px;
+}
+#manual-control-dock .manual-dock-heading strong { font-size: 13px; white-space: nowrap; }
+#manual-control-dock .manual-dock-tabs {
+  flex: 1 1 auto; min-width: 0; display: flex; gap: 4px; padding: 0;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  touch-action: pan-x;
+}
+#manual-control-dock .manual-dock-tabs::-webkit-scrollbar { display: none; }
+#manual-control-dock .manual-dock-tabs button {
+  flex: 1 0 auto; min-height: 44px !important; padding: 4px 12px !important;
+  font-size: 14px !important;
+}
+#manual-control-dock #manual-dock-toggle {
+  flex: 0 0 auto; width: 48px; min-width: 48px; min-height: 44px !important;
+  display: flex; align-items: center; justify-content: center;
+  padding: 4px !important;
+}
+#manual-control-dock .manual-dock-quick { display: none !important; }
+#manual-control-dock #manual-dock-content {
+  flex: 0 1 auto; border-top: none; border-bottom: 1px solid #2c4258;
+}
+#manual-control-dock .manual-dock-panels {
+  max-height: 24dvh; overflow-x: auto; overflow-y: auto;
+  padding: 6px 8px; touch-action: pan-x pan-y;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+@media (orientation: landscape) {
+  #manual-control-dock .manual-dock-panels { max-height: 18dvh; }
+}
+#manual-control-dock .manual-dock-panel:not([hidden]) {
+  display: flex !important; flex-direction: row; flex-wrap: nowrap;
+  align-items: center; gap: 10px; width: max-content; min-width: 100%;
+}
+#manual-control-dock .manual-dock-panel > * { flex: 0 0 auto; }
+#manual-control-dock .manual-control-group { margin-bottom: 0; }
+#manual-control-dock .manual-scope-label { margin-top: 0; }
+#manual-control-dock select { width: auto; min-width: 132px; margin-top: 2px; }
+#manual-control-dock input[type="range"] { touch-action: none; }
+#manual-control-dock #manual-dock-status {
+  padding: 3px 10px 5px; font-size: 11px; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+/* Move tab: arrows in ONE row (left / forward / back / right). */
+#manual-control-dock .manual-dpad {
+  grid-template-columns: repeat(4, 48px) !important;
+  grid-template-rows: 48px !important; gap: 4px !important;
+}
+#manual-control-dock .manual-dpad [data-move="x-"] { grid-column: 1; grid-row: 1; }
+#manual-control-dock .manual-dpad [data-move="z-"] { grid-column: 2; grid-row: 1; }
+#manual-control-dock .manual-dpad [data-move="z+"] { grid-column: 3; grid-row: 1; }
+#manual-control-dock .manual-dpad [data-move="x+"] { grid-column: 4; grid-row: 1; }
+#manual-control-dock #body-drag-hint { max-width: 110px; margin-top: 0; }
+/* Rotate/size groups sit side by side in the row; sliders keep usable width. */
+#manual-control-dock #rotation-controls { min-width: 340px; }
+#manual-control-dock #pipe-controls { width: 360px; margin-bottom: 0; }
+#manual-control-dock .manual-scale { min-width: 300px; margin-top: 0 !important; }
+#manual-control-dock .manual-options-actions {
+  display: flex; gap: 6px; margin-bottom: 0;
+}
+#manual-control-dock .manual-options-actions button { min-height: 46px !important; white-space: nowrap; }
+#manual-control-dock #touch-options { margin-top: 0; padding-top: 0; border-top: none; }
+#manual-control-dock #touch-options > small { display: none; }
+#manual-control-dock .touch-options-grid { display: flex; gap: 6px; }
+#manual-control-dock .touch-options-grid button { min-height: 46px; white-space: nowrap; }
+#manual-control-dock #selected-component-connections {
+  display: flex; align-items: center; gap: 8px;
+}
+#manual-control-dock #reconnect-options,
+#manual-control-dock #selected-connections-list { display: flex; gap: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  #workspace #manual-control-dock,
+  #manual-control-dock .manual-dock-chevron { transition: none !important; }
+}
+/* X: full close of the bar; tiny fixed reopen pill while hidden. */
+#manual-control-dock #manual-dock-close {
+  flex: 0 0 auto; width: 44px; min-width: 44px; min-height: 44px !important;
+  display: flex; align-items: center; justify-content: center;
+  padding: 4px !important; font-size: 17px !important; font-weight: 700;
+  color: #f0c9cc !important; border-color: #6e3a40 !important;
+  background: rgba(90, 32, 38, .55) !important;
+}
+#workspace #manual-dock-reopen {
+  position: absolute !important; z-index: 70 !important;
+  right: calc(env(safe-area-inset-right, 0px) + 10px) !important;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 10px) !important;
+  min-width: 64px; min-height: 44px; padding: 8px 16px;
+  border: 1px solid #398fd1; border-radius: 999px;
+  background: rgba(10, 20, 32, .88); color: #f3f7fb;
+  font: inherit; font-size: 14px; font-weight: 700;
+  touch-action: manipulation;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+#workspace #manual-dock-reopen[hidden] { display: none !important; }
+/* v34: dock flush against the bottom nav so more of the scene/component shows. */
+#workspace #manual-control-dock {
+  bottom: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+#workspace #manual-dock-reopen { bottom: 6px !important; }
+/* v36: centre button in the fixed bar + edge arrow to a lost component. */
+#manual-control-dock #manual-dock-center {
+  flex: 0 0 auto; min-width: 58px; min-height: 44px !important;
+  padding: 4px 10px !important; font-size: 14px !important; font-weight: 700;
+  border-color: #398fd1 !important; background: #17466b !important;
+  touch-action: manipulation;
+}
+#workspace #camera-focus-indicator {
+  position: absolute; z-index: 65;
+  width: 48px; height: 48px; margin: -24px 0 0 -24px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid #398fd1; border-radius: 999px;
+  background: rgba(10, 20, 32, .9); color: #8fd0ff;
+  font: inherit; font-size: 20px; line-height: 1;
+  touch-action: manipulation;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+#workspace #camera-focus-indicator[hidden] { display: none !important; }
+#workspace #camera-focus-indicator span { display: block; }
+#manual-control-dock #manual-dock-center:disabled {
+  opacity: .38; cursor: default;
+}
+@media (max-width: 560px) {
+  #manual-control-dock .manual-dock-heading { display: none !important; }
+  #manual-control-dock #manual-dock-center { min-width: 52px; }
+}
+/* v39: undo/redo OUTSIDE the manual dock, clear of the joystick panel
+   (left column), version label + rotation buttons (right column),
+   update pill (top centre), menu bar and bottom nav.
+   Portrait: top-left, below the update label, above the joystick.
+   Landscape: top centre, below the update pill, between the joystick
+   column and the rotation buttons. Safe-area insets keep it clear of
+   the Dynamic Island. Always visible: selection/menu never hide it. */
+#workspace #history-controls {
+  position: absolute !important; z-index: 70 !important;
+  top: calc(env(safe-area-inset-top, 0px) + 48px) !important;
+  left: calc(env(safe-area-inset-left, 0px) + 10px) !important;
+  display: flex; gap: 6px; padding: 4px;
+  border: 1px solid #2c4258; border-radius: 999px;
+  background: rgba(10, 20, 32, .82);
+  touch-action: manipulation;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+#workspace #history-controls button {
+  min-width: 64px; min-height: 44px; padding: 4px 10px;
+  border: 1px solid #398fd1; border-radius: 999px;
+  background: rgba(23, 70, 107, .85); color: #f3f7fb;
+  font: inherit; font-size: 13px; font-weight: 700;
+  touch-action: manipulation;
+}
+#workspace #history-controls button:disabled { opacity: .38; cursor: default; }
+@media (orientation: landscape) {
+  #workspace #history-controls {
+    top: calc(env(safe-area-inset-top, 0px) + 42px) !important;
+    left: 50% !important;
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 560px) {
+  #workspace #history-controls button { min-width: 58px; padding-inline: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #workspace #history-controls { transition: none !important; }
+}
+
+/* ==== v42: one angle number 0°–359°, big rotation buttons ============
+   Fixed bottom dock unchanged; the rotate tab is one compact action
+   area: main row, preset row, and an exact editor opened from the big
+   angle number. No animation (Reduce Motion safe). */
+#manual-control-dock [data-dock-panel="rotate"]:not([hidden]) {
+  display: block !important; width: 100%; min-width: 0;
+}
+#manual-control-dock #rotation-controls {
+  min-width: 0; width: min(100%, 680px); margin-inline: auto;
+  display: grid; gap: 6px;
+}
+#rotation-controls .rotation-main-row {
+  display: grid; grid-template-columns: 1fr 1fr 1.35fr 1fr 1fr; gap: 6px;
+}
+#rotation-controls .rotation-main-row button {
+  min-width: 44px; min-height: 52px !important; padding: 4px 2px !important;
+  font-size: 16px !important; font-weight: 800; touch-action: manipulation;
+  white-space: nowrap;
+}
+#rotation-controls #rotation-angle-value {
+  min-height: 52px !important; font-size: 26px !important; font-weight: 900;
+  color: #bfe3ff; border-color: #249cff !important; background: #123a5c !important;
+}
+#rotation-controls .rotation-preset-row {
+  display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px;
+}
+#rotation-controls .rotation-preset-row button {
+  min-width: 44px; min-height: 44px !important; padding: 4px 2px !important;
+  font-size: 14px !important; font-weight: 700; touch-action: manipulation;
+}
+#rotation-controls .rotation-preset-row button[aria-pressed="true"] {
+  border-color: #249cff !important; background: #174d7d !important; color: #fff;
+}
+#rotation-exact-editor {
+  display: grid; grid-template-columns: auto 76px 1fr; align-items: center; gap: 8px;
+}
+#rotation-exact-editor[hidden] { display: none !important; }
+#rotation-exact-editor label { direction: rtl; font-size: 13px; font-weight: 700; }
+#rotation-exact-editor input[type="number"] {
+  min-width: 64px; min-height: 44px; padding: 4px 6px; text-align: center;
+  border: 1px solid #3a5068; border-radius: 10px;
+  background: #172332; color: #f3f7fb; font: inherit; font-size: 18px; font-weight: 800;
+}
+#rotation-exact-editor input[type="range"] {
+  direction: ltr; width: 100%; min-height: 44px; margin: 0; accent-color: #249cff;
+  touch-action: none;
+}
+#rotation-note { text-align: center; }
+@media (max-width: 560px) {
+  #rotation-controls .rotation-preset-row { grid-template-columns: repeat(4, 1fr); }
+  #rotation-controls .rotation-main-row button { font-size: 14px !important; }
+  #rotation-controls #rotation-angle-value { font-size: 23px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #rotation-controls button, #rotation-exact-editor input { transition: none !important; }
+}
+
+/* ==== v43: read-only alignment indicator badge =======================
+   Small fixed badge above the bottom dock. pointer-events:none so it
+   can never capture touch or interfere with dragging/camera. Static:
+   no animation, no flashing (Reduce Motion safe). Green only when the
+   selected centre is on the same line as another component. */
+#workspace #alignment-indicator {
+  position: absolute !important; z-index: 69 !important;
+  left: 50% !important; transform: translateX(-50%);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 62px) !important;
+  max-width: calc(100% - 24px);
+  padding: 6px 12px;
+  border: 1px solid #2c4258; border-radius: 999px;
+  background: rgba(10, 20, 32, .88); color: #d7e6f5;
+  font: inherit; font-size: 13px; font-weight: 700; line-height: 1.35;
+  text-align: center; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+  pointer-events: none !important;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+#workspace #alignment-indicator[hidden] { display: none !important; }
+#workspace #alignment-indicator.is-aligned {
+  border-color: #35e07a; color: #b9f4cf;
+  background: rgba(8, 42, 24, .9);
+}
+@media (prefers-reduced-motion: reduce) {
+  #workspace #alignment-indicator { transition: none !important; }
+}
+
+/* v44 full-plant fittings: grouped, compact component library.
+   No animation (Reduce Motion safe); panel scrolls, cards >=44px. */
+#workspace #component-library .component-library-empty {
+  margin: 14px 2px 4px; padding: 16px 12px; text-align: center;
+  font-size: 15px; font-weight: 700; line-height: 1.5; color: #cfe3f5;
+  border: 1px dashed #40536a; border-radius: 12px; background: rgba(23,35,50,.65);
+}
+#workspace #component-library .component-library-group {
+  margin: 12px 2px 6px;
+  font-size: 13px;
+  color: #9fc6e8;
+}
+#workspace #component-library .component-library-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+#workspace #component-library .component-card {
+  min-height: 48px;
+  text-align: right;
+}
+@media (orientation: portrait) {
+  #workspace #component-library {
+    max-height: min(62dvh, 560px) !important;
+  }
+}
+
+/* v45 parametric builder; v46: always-visible exit, full touch
+   isolation from the scene camera, no animation. */
+#workspace #component-builder {
+  position: absolute; z-index: 70;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  right: calc(env(safe-area-inset-right, 0px) + 12px);
+  left: calc(env(safe-area-inset-left, 0px) + 12px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
+  max-height: none; overflow-y: auto; overscroll-behavior: contain;
+  padding: 0 14px 14px; border: 1px solid #46627c; border-radius: 16px;
+  background: rgba(10, 17, 26, .98); color: #e6edf3;
+  touch-action: pan-y; pointer-events: auto;
+  -webkit-overflow-scrolling: touch;
+}
+#workspace #component-builder[hidden] { display: none !important; }
+/* Sticky header: the exit stays visible while scrolling, in landscape
+   and with the keyboard open - it can never scroll off-screen. */
+#workspace .builder-header {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 0 -14px; padding: 10px 14px;
+  background: rgba(10, 17, 26, .98);
+  border-bottom: 1px solid #2c4258; border-radius: 16px 16px 0 0;
+}
+#workspace .builder-close-button {
+  min-height: 48px; min-width: 96px; flex: none;
+  border: 1px solid #7a4a4a; border-radius: 12px;
+  background: #3a1d22; color: #ffd7d7; font-size: 16px; font-weight: 700;
+  touch-action: manipulation;
+}
+#workspace .builder-cancel-button {
+  grid-column: 1 / -1; min-height: 48px;
+  border-color: #7a4a4a !important; background: #3a1d22 !important; color: #ffd7d7 !important;
+  font-size: 15px; font-weight: 700; touch-action: manipulation;
+}
+#workspace .builder-open-button,
+#workspace .builder-actions button,
+#workspace .my-component-delete { min-height: 48px; min-width: 48px; }
+#workspace .builder-open-button {
+  width: 100%; margin: 2px 0 8px; border: 1px solid #438bd4; border-radius: 10px;
+  background: #183b5a; color: #fff; font-size: 15px;
+}
+#workspace #builder-preview-wrap { margin: 10px 0; text-align: center; }
+#workspace #builder-preview {
+  width: 100%; height: 180px; display: block; border-radius: 12px;
+  background: radial-gradient(circle at 50% 35%, #22364a, #101a26 72%);
+  touch-action: none;
+}
+#workspace .builder-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+#workspace .builder-fields label { display: grid; gap: 4px; font-size: 13px; color: #b8c8d8; }
+#workspace .builder-fields input,
+#workspace .builder-fields select {
+  min-height: 44px; padding: 9px; border-radius: 8px; font-size: 16px;
+  border: 1px solid #40536a; background: #111b27; color: #fff; width: 100%;
+  box-sizing: border-box;
+}
+#workspace #builder-summary { margin: 10px 0 0; color: #b9f4cf; font-size: 13px; }
+#workspace .builder-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+#workspace .builder-actions button {
+  border: 1px solid #438bd4; border-radius: 10px; background: #183b5a; color: #fff; padding: 10px;
+}
+#workspace #builder-status, #workspace .builder-hint { color: #aebdca; font-size: 13px; }
+#workspace .my-component-row { display: flex; gap: 6px; align-items: stretch; }
+#workspace .my-component-row .component-card { flex: 1; min-height: 48px; }
+#workspace .my-component-delete {
+  border: 1px solid #6b3a3a; border-radius: 10px; background: #2a171b; color: #ffb4b4;
+}
+@media (max-width: 430px) {
+  #workspace .builder-fields { grid-template-columns: 1fr; }
+  #workspace #builder-preview { height: 150px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #workspace #component-builder { bottom: calc(env(safe-area-inset-bottom, 0px) + 64px); }
+  #workspace #builder-preview { height: 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #workspace #component-builder, #workspace #component-builder * { transition: none !important; animation: none !important; }
+}
+#workspace .my-component-edit {
+  min-height: 44px; min-width: 44px;
+  border: 1px solid #46627c; border-radius: 10px; background: #16283c; color: #b9d9f4;
+}
+
+/* v47 visual builder: no typing required, large touch controls. */
+#workspace .builder-visual-intro { margin: 10px 0 8px; color: #c9d9e8; font-size: 15px; }
+#workspace .builder-templates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#workspace .builder-templates button,
+#workspace .builder-chips button,
+#workspace .builder-stepper button {
+  min-height: 52px; min-width: 48px; border: 1px solid #438bd4; border-radius: 12px;
+  background: #183b5a; color: #fff; font-size: 16px; font-weight: 700;
+  touch-action: manipulation; padding: 8px;
+}
+#workspace #builder-auto-name {
+  margin: 8px 0 0; padding: 10px; border-radius: 10px;
+  background: #12283d; color: #b9f4cf; font-size: 17px; font-weight: 700; text-align: center;
+}
+#workspace .builder-visual-fields { display: grid; gap: 12px; margin-top: 12px; }
+#workspace .builder-control {
+  display: grid; gap: 8px; padding: 12px; border: 1px solid #2c4258;
+  border-radius: 14px; background: rgba(17, 27, 39, .72);
+}
+#workspace .builder-control-title {
+  display: flex; justify-content: space-between; align-items: center; font-size: 16px;
+}
+#workspace .builder-control-title strong { font-size: 24px; color: #fff; direction: ltr; }
+#workspace .builder-control small { color: #aebdca; font-size: 13px; }
+#workspace .builder-stepper {
+  direction: ltr; display: grid; grid-template-columns: 56px 52px 1fr 52px 56px; gap: 7px; align-items: center;
+}
+#workspace .builder-stepper-small { grid-template-columns: 52px 1fr 52px; }
+#workspace .builder-stepper input[type="range"] {
+  width: 100%; min-height: 48px; accent-color: #35b6ff; touch-action: pan-y;
+}
+#workspace .builder-chips { direction: ltr; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#workspace .builder-chips button.is-selected {
+  background: #0d6e4f; border-color: #35d99a; box-shadow: inset 0 0 0 2px #b9f4cf;
+}
+#workspace .builder-optional { border: 1px solid #2c4258; border-radius: 12px; padding: 10px; }
+#workspace .builder-optional summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; }
+#workspace .builder-optional label { display: grid; gap: 4px; margin-top: 8px; color: #b8c8d8; }
+#workspace .builder-optional input {
+  min-height: 48px; padding: 9px; border-radius: 8px; font-size: 16px;
+  border: 1px solid #40536a; background: #111b27; color: #fff; width: 100%; box-sizing: border-box;
+}
+@media (max-width: 430px) {
+  #workspace .builder-templates { grid-template-columns: 1fr 1fr; }
+  #workspace .builder-stepper { grid-template-columns: 52px 48px 1fr 48px 52px; gap: 5px; }
+}
+
+/* ==== v54: components panel as a compact bottom sheet =================
+   Fixed above the bottom nav (#workspace already ends above it), at most
+   ~45% of the screen height, internal scroll only, big close button.
+   Cards: icon in its own column, name on its own bold line, description
+   on a separate line below - no overlapping text in RTL.
+   No animation (Reduce Motion safe). Touch isolation is in JS
+   (stopPropagation on the panel) plus camera.js excluding
+   #component-library; scene drags never open/close/move this panel. */
+#workspace #component-library {
+  position: absolute !important;
+  z-index: 75 !important; /* above the manual dock bar, below the builder */
+  top: auto !important;
+  left: calc(env(safe-area-inset-left, 0px) + 8px) !important;
+  right: calc(env(safe-area-inset-right, 0px) + 8px) !important;
+  bottom: 8px !important;
+  width: auto !important;
+  max-width: 720px !important;
+  margin-inline: auto !important;
+  max-height: min(45dvh, 480px) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  pointer-events: auto !important;
+  padding: 0 10px 10px !important;
+  border: 1px solid #40536a !important;
+  border-radius: 16px !important;
+  background: rgba(14, 20, 29, .98) !important;
+  color: #eaf2fb !important;
+  box-shadow: 0 10px 32px rgba(0,0,0,.38);
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#workspace #component-library[hidden] { display: none !important; }
+/* Sticky header: title + big close stay visible while scrolling;
+   manager buttons wrap to their own row on narrow phones. */
+#workspace #component-library .component-library-header {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin: 0 -10px; padding: 10px;
+  background: rgba(14, 20, 29, .98);
+  border-bottom: 1px solid #2c4258;
+  border-radius: 16px 16px 0 0;
+}
+#workspace #component-library .component-library-header > strong {
+  order: 1; flex: 1 1 auto; min-width: 0;
+  font-size: 17px; line-height: 1.25;
+}
+#workspace #component-library #close-component-library {
+  order: 2; flex: 0 0 auto;
+  width: 52px; min-width: 52px; min-height: 52px;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0; font-size: 22px; font-weight: 800; line-height: 1;
+  border: 1px solid #6e3a40; border-radius: 12px;
+  background: rgba(90, 32, 38, .55); color: #ffd7d7;
+  touch-action: manipulation;
+}
+#workspace #component-library #open-component-manager,
+#workspace #component-library #open-assembly-manager {
+  order: 3; flex: 1 1 40%; min-width: 0; min-height: 48px;
+  padding: 8px 10px; font-size: 14px; font-weight: 700; line-height: 1.3;
+  border: 1px solid #3a5068; border-radius: 10px;
+  background: #172332; color: #f3f7fb;
+  touch-action: manipulation;
+}
+#workspace #component-library .component-library-hint {
+  margin: 8px 2px 0; font-size: 12px; line-height: 1.45; color: #aebed0;
+}
+#workspace #component-library .component-library-group {
+  margin: 12px 2px 6px; font-size: 13px; line-height: 1.3; color: #9fc6e8;
+}
+#workspace #component-library .component-library-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+}
+/* Card: icon column + stacked name/description, never one shared line. */
+#workspace #component-library .component-card {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; min-width: 0; min-height: 64px;
+  padding: 10px; text-align: right;
+  border: 1px solid #3a5068; border-radius: 12px;
+  background: #172332; color: #f3f7fb;
+  font: inherit; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#workspace #component-library .component-card:active { background: #24558a; }
+#workspace #component-library .component-card:focus-visible,
+#workspace #component-library button:focus-visible {
+  outline: 2px solid #249cff; outline-offset: 2px;
+}
+#workspace #component-library .component-card-icon {
+  flex: 0 0 36px; width: 36px; height: 36px;
+  display: grid; place-items: center;
+  border-radius: 10px; background: rgba(36, 85, 138, .45);
+  color: #bfe3ff; font-size: 19px; line-height: 1;
+  pointer-events: none;
+}
+#workspace #component-library .component-card-text {
+  flex: 1 1 auto; min-width: 0;
+  display: flex; flex-direction: column; gap: 2px;
+  pointer-events: none;
+}
+#workspace #component-library .component-card-name {
+  display: block; font-size: 15px; font-weight: 700; line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+#workspace #component-library .component-card-desc {
+  display: block; font-size: 12px; line-height: 1.4; color: #aebed0;
+  overflow-wrap: anywhere;
+}
+/* "הרכיבים שלי": one row per component so edit/delete keep 48px targets. */
+#workspace #component-library #my-components-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+#workspace #component-library .my-component-row {
+  display: flex; gap: 8px; align-items: stretch; min-width: 0;
+}
+#workspace #component-library .my-component-row .component-card {
+  flex: 1 1 auto; min-height: 64px;
+}
+#workspace #component-library .my-component-edit,
+#workspace #component-library .my-component-delete {
+  flex: 0 0 auto; min-width: 48px; min-height: 48px;
+  touch-action: manipulation;
+}
+#workspace #component-library .builder-open-button {
+  min-height: 52px; touch-action: manipulation;
+}
+#workspace #component-library #component-library-status,
+#workspace #component-library .builder-hint {
+  margin: 10px 2px 0; font-size: 12px; line-height: 1.45; color: #aebed0;
+}
+@media (orientation: landscape) {
+  #workspace #component-library .component-library-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #workspace #component-library #my-components-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #workspace #component-library .component-library-header { flex-wrap: nowrap; }
+  #workspace #component-library #open-component-manager,
+  #workspace #component-library #open-assembly-manager {
+    order: 2; flex: 0 1 auto;
+  }
+  #workspace #component-library #close-component-library { order: 3; }
+  #workspace #component-library .component-library-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #workspace #component-library,
+  #workspace #component-library * {
+    transition: none !important; animation: none !important;
+  }
+}
+
+/* Builder opens from inside the sheet, so it stays above it. */
+#workspace #component-builder { z-index: 80 !important; }
+
+/* v57 empty-library state inside the compact bottom sheet. */
+#workspace #component-library .component-library-empty {
+  margin: 14px 2px 4px; padding: 16px 12px; text-align: center;
+  font-size: 15px; font-weight: 700; line-height: 1.5; color: #cfe3f5;
+  border: 1px dashed #40536a; border-radius: 12px; background: rgba(23,35,50,.65);
+}

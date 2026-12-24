@@ -1,0 +1,70 @@
+/* Stage 1: home screen + engineering creation environment (separate module) */
+#home-screen{position:fixed;inset:0;z-index:5000;background:#0b0f14;color:#e6edf3;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 24px) 18px calc(env(safe-area-inset-bottom,0px) + 24px);font-family:system-ui,sans-serif}
+#home-screen h1{font-size:28px;margin:0 0 6px}#home-screen p{color:#94a3b8;margin:0 0 22px}
+.home-card{border:1px solid #2a3440;border-radius:18px;padding:18px;margin-bottom:16px;background:#141a22}
+.home-card h2{margin:0 0 14px;font-size:21px}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.home-grid button,.home-list button{min-height:56px;border:0;border-radius:14px;background:#1e2833;color:#e6edf3;font-size:16px;padding:10px}
+.home-grid button:active,.home-list button:active{background:#24558a}
+.home-list{display:grid;gap:8px;margin-top:10px}.home-empty{color:#94a3b8;font-size:14px}
+#home-screen .home-backup-note{margin:0 0 14px;line-height:1.5}
+.home-backup-button{width:100%;min-height:64px;border:0;border-radius:16px;background:#24558a;color:#fff;font-size:19px;font-weight:700;padding:14px}
+.home-backup-button:active{background:#2f6bab}.home-backup-button:disabled{opacity:.55}
+.home-backup-status{min-height:24px;margin-top:12px;color:#94a3b8;font-size:15px;line-height:1.5}
+.home-backup-status.success{color:#4ade80}.home-backup-status.error{color:#f87171}
+#sim-home-btn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;z-index:4000;min-height:44px;padding:0 16px;border:1px solid #2a3440;border-radius:12px;background:rgba(20,26,34,.96);color:#e6edf3;font-size:15px}
+#creation-env{position:fixed;inset:0;z-index:4500;background:#020617;color:#e6edf3;font-family:system-ui,sans-serif;display:none}
+#creation-env.open{display:block}
+#creation-view{position:absolute;inset:0;touch-action:none}
+#creation-view canvas{display:block;width:100%;height:100%}
+#creation-top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;left:10px;display:flex;gap:8px;align-items:center;z-index:5;pointer-events:none}
+#creation-top button{pointer-events:auto;min-height:44px;padding:0 14px;border:1px solid #2a3440;border-radius:12px;background:rgba(20,26,34,.96);color:#e6edf3;font-size:15px}
+#creation-title{flex:1;text-align:center;font-weight:700;text-shadow:0 1px 4px #000}
+#creation-hint{position:absolute;top:calc(env(safe-area-inset-top,0px) + 64px);right:0;left:0;text-align:center;color:#94a3b8;pointer-events:none;z-index:4}
+#creation-menu{position:absolute;left:0;right:0;bottom:0;z-index:6;background:rgba(20,26,34,.98);border-top:1px solid #2a3440;padding-bottom:env(safe-area-inset-bottom,0px)}
+#creation-action{display:none;max-height:38vh;overflow:auto;padding:10px}
+#creation-action.open{display:block}
+#creation-bar{display:flex;align-items:center;gap:4px;padding:6px}
+#creation-bar button{flex:1;min-width:0;min-height:48px;border:0;border-radius:10px;background:transparent;color:#cbd5e1;font-size:14px;padding:4px 2px}
+#creation-bar button.on{background:#24558a;color:#fff}
+#creation-part-name{flex:1.4;font-weight:700;color:#e6edf3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;font-size:14px}
+.shape-group{margin-bottom:12px}.shape-group h3{margin:4px 0 8px;font-size:15px;color:#93c5fd}
+.shape-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.shape-grid button,.act-row button{min-height:52px;border:0;border-radius:12px;background:#1e2833;color:#e6edf3;font-size:14px;padding:6px 4px}
+.shape-grid button:active,.act-row button:active{background:#24558a}
+.act-row{display:flex;gap:8px;flex-wrap:wrap}.act-row button{flex:1;min-width:70px}
+.act-row button:disabled{opacity:.45}
+.parts-list{display:grid;gap:6px}.parts-list button{min-height:44px;border:0;border-radius:10px;background:#1e2833;color:#e6edf3;text-align:right;padding:8px 12px;font-size:15px}
+.parts-list button.sel{background:#24558a}
+#creation-menu-reopen{position:absolute;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:6;display:none;min-height:44px;padding:0 16px;border:1px solid #2a3440;border-radius:12px;background:rgba(20,26,34,.96);color:#e6edf3}
+#creation-save-status{pointer-events:none;font-size:13px;font-weight:700;color:#94a3b8;text-shadow:0 1px 4px #000;white-space:nowrap}
+#creation-save-status.saved{color:#4ade80}
+#creation-save-status.dirty{color:#fbbf24}
+.angle-big{font-size:44px;font-weight:800;text-align:center;line-height:1.1;margin:2px 0 8px;color:#e6edf3}
+.step-row button.on{background:#24558a;color:#fff}
+#creation-joystick{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);z-index:5;width:112px;height:112px;border-radius:50%;background:rgba(20,26,34,.72);border:1px solid #2a3440;touch-action:none;-webkit-user-select:none;user-select:none}
+#creation-joystick-thumb{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(36,85,138,.95);border:1px solid #3b82f6;pointer-events:none}
+#creation-joystick .joy-label{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:12px;color:#94a3b8;pointer-events:none}
+
+.flip-row{margin-bottom:8px}.flip-row button{min-height:52px;font-weight:700}
+.axis-row{display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;padding:3px 0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.axis-row::-webkit-scrollbar{display:none}
+.axis-row button{flex:0 0 auto;min-width:56px;min-height:48px;border:0;border-radius:12px;background:#1e2833;color:#e6edf3;font-size:15px;padding:6px 8px}
+.axis-row button:active{background:#24558a}
+.axis-label{flex:0 0 auto;min-width:132px;font-size:14px;color:#93c5fd;white-space:nowrap}
+.axis-angle{font-size:20px;color:#e6edf3}
+.preset-row button{min-width:52px;min-height:44px}
+#creation-banner{position:absolute;top:calc(env(safe-area-inset-top,0px) + 64px);right:12px;left:12px;z-index:7;text-align:center;background:rgba(20,26,34,.95);border:1px solid #24558a;border-radius:12px;padding:10px 12px;font-size:15px;font-weight:700;pointer-events:none}
+.bool-info{color:#cbd5e1;font-size:14px;margin:6px 2px 8px;line-height:1.5}
+.wall-slider{flex:2;min-height:52px;accent-color:#3b82f6}
+
+/* v54: shape library cards - same fix as the components panel.
+   Wider cells so labels wrap onto their own lines instead of
+   crowding/overlapping; >=48px touch targets; internal scroll only.
+   No animation (Reduce Motion safe). */
+#creation-action{overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.shape-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.shape-grid button{min-height:56px;padding:8px 6px;font-size:14px;line-height:1.35;overflow-wrap:anywhere;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.parts-list button{min-height:48px;line-height:1.35;overflow-wrap:anywhere;touch-action:manipulation}
+@media (orientation:landscape){.shape-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){#creation-action,.shape-grid button,.parts-list button{transition:none!important;animation:none!important}}
