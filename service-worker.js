@@ -1,7 +1,7 @@
 /* Offline application shell cache. Bump CACHE_VERSION when app assets change. */
 "use strict";
 
-const CACHE_VERSION = "simulation-lab-main-shell-v62-backup-hardening-1";
+const CACHE_VERSION = "simulation-lab-preview-shell-v62-backup-hardening-2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -48,7 +48,7 @@ self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.filter(function (key) {
-        return key.startsWith("simulation-lab-main-shell-") && key !== CACHE_VERSION;
+        return key.startsWith("simulation-lab-preview-shell-") && key !== CACHE_VERSION;
       }).map(function (key) { return caches.delete(key); }));
     }).then(function () { return self.clients.claim(); })
   );
