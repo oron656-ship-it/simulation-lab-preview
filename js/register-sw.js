@@ -6,7 +6,7 @@
   var registrationRef = null;
   var updateRequested = false;
   var reloadStarted = false;
-  var VERSION_STORAGE_KEY = "simulation-lab-main-last-update-v1";
+  var VERSION_STORAGE_KEY = "simulation-lab-preview-last-update-v1";
 
   function formatDate(value) {
     try {
